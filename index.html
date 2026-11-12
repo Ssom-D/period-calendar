@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .small{font-size:12.5px}
 .hide{display:none!important}
 
-#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;overflow-x:hidden;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;overflow-x:hidden;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (min-width:600px){ body{background:var(--surface2)} #app{box-shadow:0 0 0 1px var(--line);min-height:100vh} }
 
 .topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
@@ -160,6 +160,31 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,var(--muted)
 .infobox{background:var(--rose-soft);color:var(--rose-deep);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:500;margin-top:12px;line-height:1.5}
 .infobox.plain{background:var(--surface2);color:var(--ink)}
 
+/* tabbar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:6}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;font-weight:600;color:var(--muted)}
+.tabbar button.on{color:var(--rose)}
+.tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.years{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 0;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13.5px;color:var(--muted);font-family:var(--mono)}
+.chip.on{background:var(--rose);color:var(--rose-ink);border-color:transparent}
+.ysum{margin:12px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ysum .k{font-size:11.5px;color:var(--muted);font-weight:500}
+.ysum .v{font-family:var(--mono);font-size:17px;font-weight:600}
+.ysum .v small{font-size:12px;font-weight:500;color:var(--muted);font-family:var(--sans);margin-left:2px}
+/* month picker */
+.cal-title{padding:4px 8px;margin-left:-8px;border-radius:10px}
+.cal-title:hover{background:var(--surface2)}
+.cal-title svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;align-self:center}
+.yrow{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.yrow .yl{font-family:var(--mono);font-size:20px;font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.mgrid button{position:relative;padding:14px 0;border-radius:12px;background:var(--surface2);font-weight:600;font-size:15px;color:var(--ink)}
+.mgrid button.on{background:var(--rose);color:var(--rose-ink)}
+.mgrid button.cur{box-shadow:inset 0 0 0 2px var(--rose)}
+.mgrid button.has::after{content:"";position:absolute;left:50%;bottom:6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--rose)}
+.mgrid button.on.has::after{background:var(--rose-ink)}
 /* toast */
 #toastRoot{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:40}
 .toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:500;box-shadow:var(--shadow);animation:fade .15s ease;max-width:86vw;text-align:center}
@@ -177,6 +202,7 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,var(--muted)
     </button>
   </header>
   <main id="main"></main>
+  <nav class="tabbar" id="tabbar"></nav>
 </div>
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
@@ -246,7 +272,11 @@ function overlaps(start,end,exceptId){ const e=end||effEnd({start,end:null}); re
 function render(){
   applyTheme();
   const st=stats();
-  document.getElementById('main').innerHTML=statusCard(st)+summary(st)+calendar(st)+history(st);
+  const tab=V.tab||'cal';
+  document.getElementById('main').innerHTML=tab==='log'?logPage(st):statusCard(st)+summary(st)+calendar(st);
+  document.getElementById('tabbar').innerHTML=`
+    <button type="button" class="${tab==='cal'?'on':''}" data-act="tab" data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</button>
+    <button type="button" class="${tab==='log'?'on':''}" data-act="tab" data-tab="log"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h9"/></svg>기록</button>`;
 }
 function statusCard(st){
   const t=today();
@@ -304,7 +334,7 @@ function calendar(st){
   const isThisMonth=V.month===t.slice(0,7);
   return `<section class="cal">
     <div class="cal-head">
-      <div class="cal-title">${m}월 <span class="y">${y}</span></div>
+      <button type="button" class="cal-title" data-act="pick-month" aria-label="연도와 월 선택">${m}월 <span class="y">${y}</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="cal-nav">
         ${isThisMonth?'':'<button type="button" class="btn sm ghost" data-act="month-today">오늘</button>'}
         <button type="button" class="iconbtn" data-act="month-prev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -316,18 +346,31 @@ function calendar(st){
     <div class="legend"><span><i class="l-p"></i>생리 기간</span><span><i class="l-f"></i>예정일</span><span><i class="l-t"></i>오늘</span></div>
   </section>`;
 }
-function history(st){
-  const ps=st.ps.slice().reverse();
+function logPage(st){
+  const years=[...new Set(st.ps.map(p=>p.start.slice(0,4)))].sort().reverse();
+  if(!years.length) return `<div class="list" style="margin-top:16px"><div class="empty">아직 기록이 없어요.<br>달력 탭에서 날짜를 눌러 기록해 보세요.</div></div>`;
+  const y=years.includes(V.year)?V.year:years[0];
+  const chips=years.map(v=>`<button type="button" class="chip ${v===y?'on':''}" data-act="year" data-year="${v}">${v}</button>`).join('');
+  const inY=st.ps.filter(p=>p.start.startsWith(y));
+  const cyc=[]; for(let i=1;i<st.ps.length;i++){ if(st.ps[i].start.startsWith(y)){ const c=diff(st.ps[i-1].start,st.ps[i].start); if(c>=15&&c<=90) cyc.push(c) } }
+  const lens=inY.filter(p=>p.end).map(p=>diff(p.start,p.end)+1);
+  const avg=a=>a.length?Math.ceil(a.reduce((x,b)=>x+b,0)/a.length-0.5):'-';
+  const ysum=`<div class="ysum"><div><div class="k">${y}년 기록</div><div class="v">${inY.length}<small>회</small></div></div><div><div class="k">평균 주기</div><div class="v">${avg(cyc)}<small>일</small></div></div><div><div class="k">평균 기간</div><div class="v">${avg(lens)}<small>일</small></div></div></div>`;
+  return `<div class="years">${chips}</div>${ysum}${history(st,y)}`;
+}
+function history(st,year){
+  const all=st.ps.slice().reverse();
+  const ps=year?all.filter(p=>p.start.startsWith(year)):all;
   if(!ps.length) return `<div class="eyebrow page">기록</div><div class="list"><div class="empty">아직 기록이 없어요.<br>달력에서 날짜를 누르거나 위의 버튼으로 시작해 보세요.</div></div>`;
   const rows=ps.map((p,i)=>{
-    const prev=ps[i+1]; const cyc=prev?diff(prev.start,p.start):null;
+    const prev=all[all.indexOf(p)+1]; const cyc=prev?diff(prev.start,p.start):null;
     const len=p.end?diff(p.start,p.end)+1:null;
     const t=`${kdate(p.start)}${p.end?` ~ ${kdate(p.end)}`:''}`;
     const r=len!=null?`${len}일<small>기간</small>`:`<span class="pill live">진행 중</span>`;
     const s=cyc!=null?`주기 ${cyc}일 · 이전 시작일부터`:`첫 기록 · ${parse(p.start).getFullYear()}년`;
     return `<button type="button" class="row" data-act="edit" data-id="${p.id}"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div><div class="r">${r}</div></button>`;
   }).join('');
-  return `<div class="eyebrow page" style="display:flex;justify-content:space-between;align-items:center">기록 <span class="muted" style="letter-spacing:0;text-transform:none;font-weight:500">${ps.length}회</span></div><div class="list">${rows}</div>`;
+  return `<div class="eyebrow page">기록</div><div class="list">${rows}</div>`;
 }
 
 /* ====================== 시트 ====================== */
@@ -416,6 +459,19 @@ function daySheet(date){
   }));
 }
 
+/* 연/월 선택 */
+function monthPicker(){
+  let [py]=V.month.split('-').map(Number);
+  const cur=V.month, tm=today().slice(0,7);
+  const has=new Set(); for(const p of S.periods){ const e=effEnd(p); for(let d=p.start;d<=e;d=addDays(d,1)) has.add(d.slice(0,7)) }
+  const body=`<div class="yrow"><button type="button" class="iconbtn" data-y="-1" aria-label="이전 해"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span class="yl" id="yl"></span><button type="button" class="iconbtn" data-y="1" aria-label="다음 해"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="mgrid" id="mg"></div><div class="hint" style="margin-top:10px;font-size:12px;color:var(--muted)">점이 있는 달에 기록이 있어요.</div>`;
+  const form=openSheet('이동할 달 선택',body,{submitLabel:'이번 달로',onSubmit:()=>{ V.month=tm; saveView(); closeSheet(); render() }});
+  const draw=()=>{ form.querySelector('#yl').textContent=py+'년'; form.querySelector('#mg').innerHTML=Array.from({length:12},(_,i)=>{ const k=`${py}-${pad(i+1)}`; return `<button type="button" data-m="${k}" class="${k===cur?'on':''} ${k===tm?'cur':''} ${has.has(k)?'has':''}">${i+1}월</button>` }).join('') };
+  form.querySelectorAll('[data-y]').forEach(b=>b.addEventListener('click',()=>{ py+=Number(b.dataset.y); draw() }));
+  form.querySelector('#mg').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b) return; V.month=b.dataset.m; saveView(); closeSheet(); render() });
+  draw();
+}
+
 /* 설정 */
 function settingsSheet(){
   const s=S.settings;
@@ -461,6 +517,9 @@ function toast(msg){ const r=document.getElementById('toastRoot'); r.innerHTML=`
 /* ====================== 액션 ====================== */
 function shiftMonth(n){ const [y,m]=V.month.split('-').map(Number); const d=new Date(y,m-1+n,1); V.month=`${d.getFullYear()}-${pad(d.getMonth()+1)}`; saveView(); render() }
 const ACTIONS={
+  'tab':d=>{ V.tab=d.tab; saveView(); render(); window.scrollTo(0,0) },
+  'year':d=>{ V.year=d.year; saveView(); render() },
+  'pick-month':()=>monthPicker(),
   'backup':()=>backupSheet(),
   'settings':()=>settingsSheet(),
   'month-prev':()=>shiftMonth(-1),
