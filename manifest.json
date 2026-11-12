@@ -1,0 +1,16 @@
+{
+  "name": "생리 달력",
+  "short_name": "생리달력",
+  "description": "생리 기간을 달력에 기록하고 다음 예정일을 계산하는 개인용 달력. 데이터는 폰 안에만 저장됩니다.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F8F4F3",
+  "theme_color": "#C4445E",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
